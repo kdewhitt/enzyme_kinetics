@@ -8,4 +8,21 @@ wheels/
 
 # Virtual environments
 .venv
-/legacy/
+
+# Unit tests & coverage reports
+.coverage
+
+# Claude Code local & temporary files
+.claude/settings.local.json
+.claude/tmp/
+.claude/cache/
+CLAUDE.local.md
+
+# Local tooling and run output
+.idea/
+dev/
+example/
+logs/
+mkdocs.yml
+/scripts/
+site/

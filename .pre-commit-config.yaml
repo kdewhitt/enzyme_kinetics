@@ -5,15 +5,48 @@ default_install_hook_types:
   - post-rewrite
 
 repos:
+  # Sync environment
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.11.14
+    rev: 0.13.13
     hooks:
       - id: uv-sync
 
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.14
+  # Standard cleanup hooks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
     hooks:
-      - id: ruff-check
-        args: [--fix]
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-added-large-files
+        args: ['--maxkb=500']
+      - id: check-case-conflict
+      - id: check-merge-conflict
 
+  # Auto-formats pyproject.toml
+  - repo: https://github.com/tox-dev/pyproject-fmt
+    rev: "v2.31.4"
+    hooks:
+      - id: pyproject-fmt
+
+  # Fast linting and formatting with Ruff
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      # Run the Ruff linter (with automatic fixes)
+      - id: ruff-check
+#        args: [--fix, --exit-non-zero-on-fix]
+        args: [--fix]
+      # Run the Ruff formatter
       - id: ruff-format
+
+  # Type checking with ty via local environment; config in [tool.ty] of pyproject.toml
+  - repo: local
+    hooks:
+      - id: ty
+        name: ty
+        entry: uv run ty check
+        language: system
+        types: [python]
+        pass_filenames: false
