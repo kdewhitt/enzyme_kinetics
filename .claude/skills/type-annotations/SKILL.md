@@ -98,7 +98,7 @@ Changing an annotation is usually safe, but not everywhere:
   `tyro.conf` `Annotated` changes the CLI. The names they use must import at run time, so
   never move them under `if TYPE_CHECKING:`.
 - **pydantic (`src/enzyme_kinetics/analysis/arguments.py`,
-  `src/enzyme_kinetics/calibration/arguments.py`, and `FlexPeakPrefixes` in
+  `../../../src/enzyme_kinetics/cli/commands/arguments.py`, and `FlexPeakPrefixes` in
   `src/enzyme_kinetics/core/compounds.py`)**: field annotations drive validation and
   coercion. Same rule: real imports only, and treat a change as a behavior change. These
   modules use ``; removing it is safe only after checking

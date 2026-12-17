@@ -23,10 +23,15 @@ import tyro
 
 __all__ = [
     "CliArgs",
+    "FilePath",
+    "InputDir",
+    "InputFile",
+    "InputPath",
     "LogLevel",
     "LoggingArgs",
-    "Pattern",
-    "Replacement",
+    "OutputDir",
+    "OutputFile",
+    "OutputPath",
     "RootPath",
     "flatten_groups",
     "is_command_group",
@@ -36,8 +41,15 @@ __all__ = [
 type LogLevel = Literal["TRACE", "DEBUG", "INFO", "SUCCESS", "WARNING", "ERROR", "CRITICAL"]
 
 RootPath = Annotated[Path, tyro.conf.Positional, tyro.conf.arg(metavar="ROOT_PATH")]
-Pattern = Annotated[str, tyro.conf.Positional, tyro.conf.arg(metavar="PATTERN")]
-Replacement = Annotated[str, tyro.conf.Positional, tyro.conf.arg(metavar="REPLACEMENT")]
+FilePath = Annotated[Path, tyro.conf.Positional, tyro.conf.arg(metavar="FILE_PATH")]
+
+InputDir = Annotated[Path, tyro.conf.Positional, tyro.conf.arg(metavar="INPUT_DIR")]
+InputFile = Annotated[Path, tyro.conf.Positional, tyro.conf.arg(metavar="INPUT_FILE")]
+InputPath = Annotated[Path, tyro.conf.Positional, tyro.conf.arg(metavar="INPUT_FILE_OR_DIR")]
+
+OutputDir = Annotated[Path, tyro.conf.Positional, tyro.conf.arg(metavar="OUTPUT_DIR")]
+OutputFile = Annotated[Path, tyro.conf.Positional, tyro.conf.arg(metavar="OUTPUT_FILE")]
+OutputPath = Annotated[Path, tyro.conf.Positional, tyro.conf.arg(metavar="OUTPUT_DIR_OR_FILE")]
 
 
 # ---------------------------------------------------------------------------

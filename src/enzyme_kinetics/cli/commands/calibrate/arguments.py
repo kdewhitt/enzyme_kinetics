@@ -1,20 +1,22 @@
-"""Validated command-line argument model for the per-peak HPLC calibration pipeline."""
+"""Validated command-line argument model for the per-peak HPLC calibration pipeline.
 
-from __future__ import annotations
+Validated command-line argument model for the enzyme kinetics analysis pipeline.
+"""
 
-from pathlib import Path
-from typing import Annotated
+from dataclasses import asdict, dataclass
 
-import tyro
-from pydantic import BaseModel, ConfigDict, Field, field_validator
-
-from enzyme_kinetics.core.compounds import FlexPeakPrefixes
+from enzyme_kinetics.cli.arguments import FilePath, OutputPath
 
 __all__ = ["CalibrationArgs"]
 
 
-class CalibrationArgs(BaseModel):
-    """CLI configuration model for the per-peak HPLC calibration pipeline.
+@dataclass(frozen=True, kw_only=True, slots=True)
+class CalibrationArgs:
+    """Fit calibration curves to enzyme kinetics data.
+
+    Run per-peak HPLC calibration curve fitting pipeline.
+
+    CLI configuration model for the per-peak HPLC calibration pipeline.
 
     Accepts a pre-aggregated CSV produced by PeakAnalyzer (the
     "_[area|height]_analysis.csv" output) containing one row per
@@ -55,26 +57,13 @@ class CalibrationArgs(BaseModel):
             model serialization. Defaults to False.
     """
 
-    model_config = ConfigDict(
-        extra="ignore",
-        frozen=True,
-        arbitrary_types_allowed=True,
-        str_strip_whitespace=True,
-        validate_default=True,
-    )
-
-    path: Annotated[Path, tyro.conf.Positional]
-    outfile: Annotated[Path, tyro.conf.Positional]
-
-    peak_prefixes: FlexPeakPrefixes = None
-
+    source: FilePath
+    target: OutputPath
     pretty: bool = True
-
     overwrite: bool = False
-    verbose: bool = Field(default=False, exclude=True)
 
-    @field_validator("path", "outfile", mode="before")
-    @classmethod
-    def _resolve_paths(cls, value) -> Path:
-        """Resolves paths to absolute paths and expands user-home."""
-        return Path(value).expanduser().resolve()
+    def to_kwargs(self):
+        kwargs = asdict(self)
+        kwargs.pop("source")
+        kwargs.pop("target")
+        return kwargs

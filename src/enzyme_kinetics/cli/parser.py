@@ -29,9 +29,8 @@ from tyro.constructors import (
     PrimitiveTypeInfo,
 )
 
-from enzyme_kinetics.analysis.arguments import KineticArgs
-from enzyme_kinetics.calibration.arguments import CalibrationArgs
 from enzyme_kinetics.cli.arguments import CliArgs, is_command_group
+from enzyme_kinetics.cli.commands.arguments import CalibrationArgs, KineticArgs
 
 __all__ = ["CommandArgs", "parse_args"]
 

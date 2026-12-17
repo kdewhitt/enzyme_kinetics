@@ -1,18 +1,26 @@
-"""Validated command-line argument model for the enzyme kinetics analysis pipeline."""
+"""Validated command-line argument model for the per-peak HPLC calibration pipeline.
 
-from __future__ import annotations
+Validated command-line argument model for the enzyme kinetics analysis pipeline.
+"""
 
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Annotated
 
 import tyro
-from pydantic import BaseModel, computed_field, ConfigDict, Field, field_validator
 
-from enzyme_kinetics.core.compounds import FlexPeakPrefixes
+from enzyme_kinetics.cli.arguments import FilePath, OutputPath
+
+__all__ = ["KineticArgs"]
 
 
-class KineticArgs(BaseModel):
-    """CLI configuration model for the enzyme kinetics analysis pipeline.
+@dataclass(frozen=True, kw_only=True, slots=True)
+class KineticArgs:
+    """Run enzyme kinetics analysis pipeline.
+
+    Analyze enzyme kinetics data.
+
+    CLI configuration model for the enzyme kinetics analysis pipeline.
 
     Accepts a pre-aggregated CSV produced by **PeakAnalyzer** (the
     "_[area|height]_analysis.csv" output) containing one row per
@@ -61,43 +69,19 @@ class KineticArgs(BaseModel):
             model serialization. Defaults to False.
     """
 
-    model_config = ConfigDict(
-        extra="ignore",
-        frozen=True,
-        arbitrary_types_allowed=True,
-        str_strip_whitespace=True,
-        validate_default=True,
-    )
-
-    path: Annotated[Path, tyro.conf.Positional]
-    target_dir: Annotated[Path, tyro.conf.Positional]
-    calibration_path: Path | None = None
-
+    source: FilePath
+    target: OutputPath
+    calibration_path: Annotated[
+        Path | None, tyro.conf.Positional, tyro.conf.arg(metavar="CALIBRATION_FILE")
+    ] = None
     enzyme_conc_um: float = 12.25
     rxn_time: float = 180.0
     substrate: str = "HexCoA"
-
-    peak_prefixes: FlexPeakPrefixes = None
-
     is_calibrated: bool = False
-
     overwrite: bool = False
-    verbose: bool = Field(default=False, exclude=True)
 
-    @field_validator("path", "target_dir", mode="before")
-    @classmethod
-    def _resolve_paths(cls, value) -> Path:
-        """Resolves paths to absolute paths and expands user-home."""
-        return Path(value).expanduser().resolve()
-
-    @field_validator("calibration_path", mode="before")
-    @classmethod
-    def _resolve_calibration_path(cls, value) -> Path | None:
-        """Resolves calibration path to absolute path if provided."""
-        return Path(value).expanduser().resolve() if value is not None else None
-
-    @computed_field
-    @property
-    def reaction_time_seconds(self) -> float:
-        """Reaction duration in seconds."""
-        return self.rxn_time * 60
+    def to_kwargs(self):
+        kwargs = asdict(self)
+        kwargs.pop("source")
+        kwargs.pop("target")
+        return kwargs

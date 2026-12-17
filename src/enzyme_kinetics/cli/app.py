@@ -34,7 +34,6 @@ if TYPE_CHECKING:
 
 __all__ = ["ExitCode", "main"]
 
-
 # Errors a command is expected to raise; each is logged as one message, with no
 # console traceback.
 _EXPECTED_ERRORS = (NotImplementedError, OSError, ValueError, KeyError, ImportError)
@@ -129,7 +128,7 @@ def _start_logging(
     # command.
     logger.debug(
         "Command line: {command_line}",
-        command_line=shlex.join(["janitor", *args]),
+        command_line=shlex.join(["enzyme_kinetics", *args]),
         argv=args,
     )
     logger.debug("Parsed arguments: {}", parsed)
@@ -159,64 +158,25 @@ def _run_command(
     """
     from loguru import logger
 
-    from .arguments import UsageError
+    from .dispatch import execute
+    from .progress import progress_display
+    from .results import render_result
 
     try:
-        return _execute_and_render(parsed, console, show_progress=show_progress)
-    except UsageError as exc:
-        logger.error("Invalid flags: {}", exc)
-        return ExitCode.USAGE
+        with progress_display(console, enabled=show_progress):
+            result = execute(parsed.command)
+        render_result(result, quiet=parsed.logging.quiet)
     except _EXPECTED_ERRORS as exc:
         details = "\n".join((str(exc), *getattr(exc, "__notes__", ())))
         logger.error("Command failed: {}", details)
         # The log file records DEBUG, so it keeps the traceback the console omits.
         logger.opt(exception=exc).debug("Traceback of the failed command")
+        return ExitCode.FAILURE
     except KeyboardInterrupt:
         logger.warning("Interrupted")
         return ExitCode.INTERRUPTED
     # Last resort: log the traceback of any other error and exit with FAILURE.
     except Exception:  # noqa: BLE001
         logger.exception("Unexpected error")
-    return ExitCode.FAILURE
-
-
-def _execute_and_render(
-    parsed: CliArgs[CommandArgs],
-    console: Console,
-    *,
-    show_progress: bool,
-) -> ExitCode:
-    """Execute a parsed command under the progress display, then print its result.
-
-    The `--save` suffix is checked before the command runs. A report that cannot be
-    written is logged here, not raised, because the command has already run; every
-    other error propagates to `_run_command`.
-
-    Args:
-        parsed: Parsed arguments, holding the command to execute and the `quiet` option.
-        console: Console on stderr that the live progress display is shown on.
-        show_progress: Whether to show the live progress display.
-
-    Returns:
-        `ExitCode.OK`, or `ExitCode.FAILURE` if the report could not be written.
-
-    Raises:
-        ValueError: If the `--save` suffix is not `.csv` or `.json`.
-    """
-    from loguru import logger
-
-    from .dispatch import execute
-    from .progress_bar import progress_display
-    from .results import check_report_destination, render_result
-
-    report = parsed.report
-    if report is not None:
-        check_report_destination(report)
-    with progress_display(console, enabled=show_progress, dry_run=parsed.dry_run):
-        result = execute(parsed.command_skipping_log_file())
-    try:
-        render_result(result, options=report, quiet=parsed.logging.quiet)
-    except OSError as exc:
-        logger.error("Could not write the report: {}", exc)
         return ExitCode.FAILURE
     return ExitCode.OK

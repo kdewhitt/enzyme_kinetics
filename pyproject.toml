@@ -150,6 +150,8 @@ ignore = [
     "TRY003",
     "W191",
 ]
+# Scientific notation used on purpose in docstrings and plot labels (2×2, −1/Km, σ, en dash)
+allowed-confusables = [ "×", "–", "−", "σ" ]
 
 [tool.pyproject-fmt]
 column_width = 120

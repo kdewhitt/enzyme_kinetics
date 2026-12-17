@@ -6,6 +6,7 @@
       <excludeFolder url="file://$MODULE_DIR$/.venv" />
       <excludeFolder url="file://$MODULE_DIR$/excluded" />
       <excludeFolder url="file://$MODULE_DIR$/dev" />
+      <excludeFolder url="file://$MODULE_DIR$/dist" />
     </content>
     <orderEntry type="jdk" jdkName="~\PyCharm-Projects\enzyme_kinetics\.venv" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
