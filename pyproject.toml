@@ -47,7 +47,7 @@ Repository = "https://github.com/kdewhitt/enzyme_kinetics"
 Issues = "https://github.com/kdewhitt/enzyme_kinetics/issues"
 
 [project.scripts]
-pipeline = "enzyme_kinetics.cli.main:main"
+pipeline = "enzyme_kinetics.cli:main"
 analyze = "enzyme_kinetics.cli.analyze:main"
 calibrate = "enzyme_kinetics.cli.calibration:main"
 

@@ -38,7 +38,7 @@ def michaelis_menten(s: npt.NDArray[np.float64], vmax: float, km: float) -> npt.
 - `np.ndarray` belongs only in runtime checks such as `isinstance(value, np.ndarray)`, never
   in an annotation.
 - No bare `npt.NDArray` and no `npt.NDArray[Any]`. When the scalar type truly follows the
-  input, use a PEP 695 type parameter, as `_make_unique` in `src/enzyme_kinetics/forks/clean.py`
+  input, use a PEP 695 type parameter, as `_make_unique` in `../../../src/enzyme_kinetics/io`
   does for labels: `def as_float[ScalarType: np.generic](array: npt.NDArray[ScalarType]) -> npt.NDArray[ScalarType]`.
 - `npt.ArrayLike` is for parameters that accept lists as well as arrays, and only when the
   body converts with `np.asarray`/`np.array`, as `fit_calibration` in
@@ -68,7 +68,7 @@ def michaelis_menten(s: npt.NDArray[np.float64], vmax: float, km: float) -> npt.
   `TYPE_CHECKING`, `cast`, `overload` come from `typing`.
 - Aliases use the `type` statement: `type Label = str | tuple[str, ...]` in
   `forks/clean.py`. Closed sets of strings are `Literal` aliases, as `TagPosition` in
-  `../../../src/enzyme_kinetics/forks/filenames.py`; `model_type` values (`"mm"`, `"hill"`, `"tmm"`,
+  `../../../src/enzyme_kinetics/io`; `model_type` values (`"mm"`, `"hill"`, `"tmm"`,
   `"si"`, `"lb"`) are a candidate. Generics use PEP 695 type parameters, never `TypeVar`.
 - No `` and no quoted annotations: annotations are
   evaluated lazily, so a name imported under `if TYPE_CHECKING:` can appear unquoted. A

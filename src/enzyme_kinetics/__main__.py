@@ -1,8 +1,14 @@
-"""Run the enzyme_kinetics command-line interface."""
+"""Run the package as a script with `python -m enzyme_kinetics`.
 
-from __future__ import annotations
+Calls `enzyme_kinetics.cli.main` with the process arguments and exits with the code it
+returns.
 
-from enzyme_kinetics.cli.main import main
+Typical usage:
+
+    $ uv run python -m enzyme_kinetics --help
+"""
+
+from enzyme_kinetics.cli import main
 
 if __name__ == "__main__":
     raise SystemExit(main())
