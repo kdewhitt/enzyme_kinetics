@@ -244,13 +244,13 @@ analyzer = KineticAnalyzer(
     enzyme_conc_um=12.25,
     reaction_time_seconds=180 * 60,
     substrate="HexCoA",
-    data=df,                         # cleaned + canonicalized DataFrame
-    special_peaks={"OLV": "hill"},   # per-peak model override
+    data=df,  # cleaned + canonicalized DataFrame
+    special_peaks={"OLV": "hill"},  # per-peak model override
 )
-analyzer.fit()                       # raw area/s fits; must run before apply_calibration
+analyzer.fit()  # raw area/s fits; must run before apply_calibration
 
 cal = fit_calibration(std_df["substrate_conc"], std_df["mean"], sigma=std_df["std"])
-analyzer.apply_calibration(cal, peak_ids=["OA"])   # omit peak_ids to recalibrate every peak
+analyzer.apply_calibration(cal, peak_ids=["OA"])  # omit peak_ids to recalibrate every peak
 
 analyzer.export_csv(dest).plot(dest, is_calibrated=True)
 results_df = analyzer.to_dataframe()
@@ -296,7 +296,7 @@ src/enzyme_kinetics/
 │   ├── preprocess.py    per-peak extraction and velocity computation
 │   └── compounds.py     Compounds enum, peak ID aliases and canonicalization
 └── forks/
-    ├── builder.py       PathBuilder: tagged, versioned, collision-safe output paths
+    ├── filenames.py     PathBuilder: tagged, versioned, collision-safe output paths
     ├── case.py          snake_case / slug normalization
     └── clean.py         CSV column cleaning (read_clean_csv)
 ```
@@ -310,5 +310,6 @@ uv run ruff format src/
 uv run ty check src/
 ```
 
-Pre-commit hooks (`.pre-commit-config.yaml`) run `uv sync`, `ruff check --fix` and `ruff format`.
+Pre-commit hooks (`.pre-commit-config.yaml`) run `uv sync`, standard file checks, `pyproject-fmt`,
+`ruff check --fix`, `ruff format` and `ty check`.
 `pytest` is included in the dev group, but there is no test suite yet.

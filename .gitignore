@@ -17,6 +17,7 @@ wheels/
 .claude/tmp/
 .claude/cache/
 CLAUDE.local.md
+evals/
 
 # Local tooling and run output
 .idea/
